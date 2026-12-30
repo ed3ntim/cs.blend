@@ -1,0 +1,20 @@
+schema_version = "1.0.0"
+
+id = "cs_blend"
+version = "1.0.0"
+name = "cs.blend"
+tagline = "All cs. add-ons in one: stickers, charms, weapons, agents, maps, chickens"
+maintainer = "ed3n <contact@ed3n.gallery>"
+type = "add-on"
+website = "https://github.com/ed3ntim/cs.blend"
+
+tags = ["Import-Export", "Object", "Material", "3D View"]
+
+blender_version_min = "5.2.0"
+
+license = ["SPDX:PolyForm-Noncommercial-1.0.0"]
+copyright = ["2026 ed3n"]
+
+[permissions]
+files = "Read the CS2 installation, write the exported libraries, caches and bakes"
+network = "Check GitHub for updates, download Source2Viewer"

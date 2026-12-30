@@ -1,0 +1,38 @@
+# Secrets
+.env
+.env.*
+*.key
+*.pem
+secrets/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Build output (release zip is built locally / attached to releases)
+dist/
+build/
+*.zip
+
+# Blender
+*.blend1
+*.blend@
+
+# User exports (never commit Valve game assets)
+exports/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Publish worktree (tools/publish.py)
+.publish/
+
+# Trailer renders and scenes (Valve content)
+promo/out/
