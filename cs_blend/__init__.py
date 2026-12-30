@@ -12,7 +12,7 @@ legacy add-on (bl_info)."""
 bl_info = {
     "name": "cs.blend",
     "author": "ed3n",
-    "version": (1, 0, 0),
+    "version": (1, 0, 1),
     "blender": (5, 2, 0),
     "location": "3D Viewport > Sidebar > cs.blend",
     "description": "All cs. add-ons in one: stickers, charms, weapons, agents, maps "

@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "cs_blend"
-version = "1.0.0"
+version = "1.0.1"
 name = "cs.blend"
 tagline = "All cs. add-ons in one: stickers, charms, weapons, agents, maps, chickens"
 maintainer = "ed3n <contact@ed3n.gallery>"

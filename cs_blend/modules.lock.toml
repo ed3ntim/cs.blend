@@ -1,10 +1,10 @@
 # Written by tools/sync_modules.py, do not edit.
 
 [modules.cs_sticker]
-version = "2.2.0"
+version = "2.2.1"
 blender_version_min = "4.5.0"
 ref = "HEAD"
-commit = "c9abad4e579d9faa9a8d8fbe9dd47b84e3f733bb"
+commit = "f5bbf310c0e786ffb84cf865ea1a8b832e77c9e2"
 
 [modules.cs_charm]
 version = "2.2.0"
