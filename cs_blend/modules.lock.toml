@@ -1,37 +1,37 @@
 # Written by tools/sync_modules.py, do not edit.
 
 [modules.cs_sticker]
-version = "2.2.1"
+version = "2.2.3"
 blender_version_min = "4.5.0"
 ref = "HEAD"
-commit = "f5bbf310c0e786ffb84cf865ea1a8b832e77c9e2"
+commit = "36ebddc83aac2c0237426bcb28436f450e523c73"
 
 [modules.cs_charm]
-version = "2.2.0"
+version = "2.2.2"
 blender_version_min = "4.5.0"
 ref = "HEAD"
-commit = "d1391d1c0a588dbb977276752739528bbd29c9d9"
+commit = "4b8845dd94d6c27fbe6356adac45676c896cf938"
 
 [modules.cs_weapon]
-version = "1.3.0"
+version = "1.3.2"
 blender_version_min = "4.5.0"
 ref = "HEAD"
-commit = "ca2a9e47548dfde33b6211183ee48bba4957b433"
+commit = "1169f5b480fd7540b25ef9e9404b5f50678530ca"
 
 [modules.cs_agent]
-version = "1.2.0"
+version = "1.2.1"
 blender_version_min = "4.5.0"
 ref = "HEAD"
-commit = "1d34f3ea1ac8361c3f985d6cd6b2589325e7d0f6"
+commit = "bea98fda0ff83c4eef4e4ae196208c2c4330b95b"
 
 [modules.cs_map]
 version = "1.2.1"
 blender_version_min = "5.2.0"
 ref = "HEAD"
-commit = "01e5e8c67f6bc846f4d11597446292ef43f897b0"
+commit = "2ac699566dedc0bac69377f3063c9988f156cee9"
 
 [modules.cs_chicken]
-version = "0.5.0"
+version = "0.5.1"
 blender_version_min = "4.5.0"
 ref = "HEAD"
-commit = "8a7c7963aae2152bad3745ed8afd82e6fcf59a44"
+commit = "0dd53fe087b05bd9948643772e02ec9ee4127014"

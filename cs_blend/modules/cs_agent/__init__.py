@@ -21,7 +21,7 @@ one instance per module and provides ``host.settings(MODULE_ID)`` and
 bl_info = {
     "name": "cs.agent",
     "author": "ed3n",
-    "version": (1, 2, 0),
+    "version": (1, 2, 1),
     "blender": (4, 5, 0),
     "location": "3D Viewport > Sidebar > cs.agent",
     "description": "Spawn CS2 agents with their rig and custom patches",
