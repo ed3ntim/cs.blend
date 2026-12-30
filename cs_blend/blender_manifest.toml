@@ -1,9 +1,9 @@
 schema_version = "1.0.0"
 
 id = "cs_blend"
-version = "1.0.1"
+version = "1.1.1"
 name = "cs.blend"
-tagline = "All cs. add-ons in one: stickers, charms, weapons, agents, maps, chickens"
+tagline = "All cs. add-ons in one: weapons, stickers, agents, maps and more"
 maintainer = "ed3n <contact@ed3n.gallery>"
 type = "add-on"
 website = "https://github.com/ed3ntim/cs.blend"
@@ -16,5 +16,5 @@ license = ["SPDX:PolyForm-Noncommercial-1.0.0"]
 copyright = ["2026 ed3n"]
 
 [permissions]
-files = "Read the CS2 installation, write the exported libraries, caches and bakes"
-network = "Check GitHub for updates, download Source2Viewer"
+files = "Read the CS2 installation, write libraries, caches and bakes"
+network = "Install updates from GitHub, download Source2Viewer"

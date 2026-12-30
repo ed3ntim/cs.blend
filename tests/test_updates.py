@@ -17,6 +17,132 @@ from cs_blend.kit import updater
 KIT = updates.KIT
 
 
+class FirstStartTest(unittest.TestCase):
+    def setUp(self):
+        import copy
+        self.kit = copy.copy(KIT)
+        self.kits = updates._module_kits()
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.kit.addon_dir = tmp.name
+        self.kit.user_path = lambda: tmp.name
+        self.kit._run = mock.Mock()
+        self.kit.check = mock.Mock()
+        app = mock.patch.object(updates, "bpy")
+        self.app = app.start().app
+        self.addCleanup(app.stop)
+        self.app.online_access = True
+
+    def test_offline_then_first_online_then_normal_checks(self):
+        self.app.online_access = False
+        self.kit._daily_check()
+        self.kit._run.assert_not_called()
+        self.assertEqual(self.kit._read_cache(), {})
+        self.app.online_access = True
+        self.kit._daily_check()
+        self.kit._run.assert_called_once()
+        with mock.patch.object(updater, "latest_release", return_value={"version": "0.0.1"}) as latest:
+            result = self.kit._run.call_args.args[0]()
+        self.assertEqual(result, ("initial", ([], {})))
+        self.assertEqual({c.args[0] for c in latest.call_args_list}, {k.repo for k in self.kits.values()})
+        self.finish(result)
+        self.kit._daily_check()
+        self.kit._run.assert_called_once()
+        self.kit._write_cache(checked=1)
+        with mock.patch.object(updates.buttons, "bpy", updates.bpy):
+            self.kit._daily_check()
+        self.kit.check.assert_called_once_with(popup=True)
+
+    def finish(self, result):
+        self.kit._result = (result, None)
+        self.kit._thread = mock.Mock()
+        self.kit._thread.is_alive.return_value = False
+        with mock.patch.object(updates, "_notice"), mock.patch.object(updates.buttons, "_redraw"):
+            self.assertIsNone(self.kit._poll_update())
+
+    def test_partial_failure_retries_only_the_failed_module(self):
+        kits = {mid: self.kits[mid] for mid in ("cs_sticker", "cs_weapon")}
+        release = {"version": "90.0.0", "digest": "sha256:test"}
+        with mock.patch.object(updater, "latest_release", return_value=release), \
+                mock.patch.object(updater, "install", side_effect=[updater.UpdateError("offline"), None]) as install:
+            done, failed = self.kit._initial_update(kits)
+        self.assertEqual(done, ["cs.weapon 90.0.0"])
+        self.assertIn("offline", failed["cs_sticker"])
+        self.assertEqual(install.call_args.args[3], ("weapons/bundled",))
+        self.finish(("initial", (done, failed)))
+        self.assertIn("Restart", self.kit.update_text)
+        self.assertEqual(self.kit._read_cache()["initial_pending"], ["cs_sticker"])
+        self.kit.installed = ""
+        self.kit._daily_check()
+        with mock.patch.object(self.kit, "_initial_update") as initial:
+            self.kit._run.call_args.args[0]()
+        self.assertEqual(list(initial.call_args.args[0]), ["cs_sticker"])
+
+    def test_repeated_error_does_not_block_regular_checks(self):
+        self.kit._write_cache(checked=1, initial_pending=["cs_map"])
+        with mock.patch.object(updates.buttons, "bpy", updates.bpy):
+            self.finish(("initial", ([], {"cs_map": "unavailable"})))
+        self.kit.check.assert_called_once_with(popup=True)
+
+    def test_existing_profile_never_installs_without_confirmation(self):
+        self.kit._write_cache(checked=1)
+        with mock.patch.object(updates.buttons, "bpy", updates.bpy):
+            self.kit._daily_check()
+        self.kit.check.assert_called_once_with(popup=True)
+        self.kit._run.assert_not_called()
+
+    def test_no_unverified_download_or_checkout_write(self):
+        with mock.patch.object(updater, "latest_release", return_value={"version": "90.0.0"}), \
+                mock.patch.object(updater, "install") as install:
+            done, failed = self.kit._initial_update(self.kits)
+            self.assertFalse(done)
+            self.assertEqual(set(failed), set(self.kits))
+            with mock.patch.object(updater, "is_checkout", return_value=True):
+                self.assertRaises(updater.UpdateError, self.kit._initial_update, self.kits)
+            install.assert_not_called()
+
+    def test_broken_module_is_installed_again(self):
+        sticker = loader.state("cs_sticker")
+        have = updates._installed("cs_sticker")
+        updates._replaced.clear()
+        self.addCleanup(updates._replaced.clear)
+        with mock.patch.object(sticker, "status", loader.ERROR), \
+                mock.patch.object(updater, "latest_release") as latest, \
+                mock.patch.object(updater, "install") as install:
+            kits = {"cs_sticker": updates._module_kits()["cs_sticker"]}
+            self.assertEqual(kits["cs_sticker"].protected, ("stickers/bundled",))
+            self.kit.kits = kits
+            latest.return_value = {"version": "0.0.1", "digest": "sha256:test"}
+            self.assertEqual(self.kit._newer(suite=False), ([], []), "never an older version")
+            latest.return_value = {"version": have, "digest": "sha256:test"}
+            self.assertEqual(self.kit._newer(suite=False)[0][0]["installed"], "not working")
+            self.assertEqual(self.kit._initial_update(kits), ([f"cs.sticker {have}"], {}))
+            install.assert_called_once()
+            self.assertEqual(self.kit._newer(suite=False), ([], []), "not again before the restart")
+
+    def test_manifest_texts_fit_blenders_limit(self):
+        import tomllib
+        with open(os.path.join(updates.HERE, "blender_manifest.toml"), "rb") as fh:
+            manifest = tomllib.load(fh)
+        for text in (manifest["tagline"], *manifest["permissions"].values()):
+            self.assertLessEqual(len(text), 64, text)
+
+    def test_missing_public_module_recovery(self):
+        for mid, kit in self.kits.items():
+            self.assertEqual(updates._PUBLIC[mid], kit.protected)
+            self.assertEqual(kit.repo, "ed3ntim/" + catalog.BY_ID[mid].name)
+            self.assertEqual(kit.asset, mid + ".zip")
+        missing = mock.Mock(loaded=False, status=loader.MISSING)
+        with mock.patch.object(loader, "state", return_value=missing), \
+                mock.patch.object(loader, "standalone_key", return_value=None), \
+                mock.patch.object(catalog, "MODULES_DIR", self.kit.addon_dir):
+            recovered = updates._module_kits()
+            self.assertEqual(recovered["cs_weapon"].protected, ("weapons/bundled",))
+            self.assertEqual(updates._installed("cs_weapon"), "0.0.0")
+            missing.status = loader.DISABLED
+            self.assertFalse(updates._module_kits())
+
+
 class UpdateTest(unittest.TestCase):
     def setUp(self):
         self.newest = {}    # repo -> version, everything else has no release

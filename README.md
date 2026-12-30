@@ -25,12 +25,19 @@ installation, see [Libraries](#libraries).
 
 ## Updates
 
-With *Allow Online Access* (*Preferences > System*) cs.blend checks once a
-day whether the suite or one of its add-ons has a newer release on GitHub.
-One popup lists everything new, one click installs it, then restart
-Blender. *Check for Update* in the preferences does the same by hand.
+The download includes the modules so you can work offline. On the first
+startup with *Allow Online Access* enabled (*Preferences > System*), a new
+profile automatically installs newer or missing enabled modules from their
+public GitHub releases. Restart Blender when prompted to load the new code.
+If a download fails, cs.blend retries that module on the next online startup.
+
+Profiles with a previous update check keep their existing workflow.
+After setup, cs.blend checks daily and asks before installing updates.
+Use *Check for Update* in the preferences to check manually. A module
+can update independently of the suite. Restart Blender after installation.
 Settings and libraries are kept. An add-on that does not load after an
-update is skipped with a note, the others keep running.
+update is skipped with a note, the others keep running. The next check
+offers to install it again.
 
 ## Libraries
 
